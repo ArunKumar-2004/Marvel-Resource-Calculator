@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Marvel Future Fight Native T1 Resource Calculator</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #080d19;
+  --panel: #111a2b;
+  --panel-raised: #18243a;
+  --field: #0b1322;
+  --line: #293852;
+  --text: #f2f6ff;
+  --muted: #9baac3;
+  --blue: #83b5ff;
+  --green: #65e0b3;
+  --red: #ff8e9c;
+  --gold: #f2c879;
+  --violet: #ad9bff;
+}
+* { box-sizing: border-box; }
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 12% -8%, rgb(56 99 180 / 22%), transparent 42rem),
+    radial-gradient(ellipse at 95% 15%, rgb(115 76 191 / 12%), transparent 35rem),
+    var(--bg);
+  color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+body::before {
+  position: fixed;
+  z-index: 0;
+  inset: -24%;
+  background:
+    radial-gradient(ellipse at 24% 32%, rgb(70 126 222 / 12%), transparent 34%),
+    radial-gradient(ellipse at 76% 38%, rgb(154 100 220 / 10%), transparent 33%),
+    radial-gradient(ellipse at 56% 82%, rgb(56 183 165 / 7%), transparent 31%);
+  content: "";
+  pointer-events: none;
+  animation: ambient-drift 36s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes ambient-drift {
+  0% { transform: translate3d(-2%, -1%, 0) scale(.98); }
+  50% { transform: translate3d(2%, 1.5%, 0) scale(1.03); }
+  100% { transform: translate3d(-1%, 2%, 0) scale(1); }
+}
+button, input { font: inherit; }
+.app { position: relative; z-index: 1; width: 100%; min-height: 100vh; padding: 26px clamp(14px, 3.2vw, 48px) 42px; }
+.header {
+  position: relative; display: flex; justify-content: space-between; align-items: center; gap: 20px;
+  max-width: 1580px; margin: 0 auto 18px; padding: clamp(20px, 3vw, 32px);
+  overflow: hidden; border: 1px solid #304464; border-radius: 22px;
+  background: linear-gradient(116deg, rgb(25 43 73 / 96%), rgb(17 26 45 / 94%) 58%, rgb(39 34 69 / 92%));
+  box-shadow: 0 22px 65px rgb(0 0 0 / 24%), inset 0 1px rgb(255 255 255 / 5%);
+}
+.header::after {
+  position: absolute; top: -110px; right: 4%; width: 300px; height: 300px;
+  border: 1px solid rgb(131 181 255 / 15%); border-radius: 50%;
+  box-shadow: 0 0 0 38px rgb(131 181 255 / 3%), 0 0 0 78px rgb(131 181 255 / 3%);
+  content: ""; pointer-events: none;
+}
+.eyebrow { color: var(--blue); font-size: 10px; font-weight: 850; letter-spacing: .17em; text-transform: uppercase; }
+h1 { margin: 7px 0 0; font-size: clamp(27px, 3.5vw, 40px); line-height: 1.1; letter-spacing: -.035em; }
+.subtitle { max-width: 720px; margin: 10px 0 0; color: #b4c1d8; font-size: 13px; }
+.offline-pill {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px;
+  flex: 0 0 auto; padding: 9px 13px; border: 1px solid #365071; border-radius: 999px;
+  background: rgb(8 16 30 / 48%); color: #d7e5fb; font-size: 11px; font-weight: 750;
+}
+.offline-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgb(101 224 179 / 65%); }
+.tabs {
+  position: sticky; top: 10px; z-index: 5; display: flex; gap: 5px; width: fit-content;
+  max-width: 100%; margin: 0 auto 18px 0; padding: 5px;
+  border: 1px solid #293852; border-radius: 13px;
+  background: rgb(12 19 33 / 92%); box-shadow: 0 10px 30px rgb(0 0 0 / 20%);
+  backdrop-filter: blur(14px);
+}
+.tab {
+  min-width: 126px; padding: 10px 18px; border: 1px solid transparent; border-radius: 9px;
+  background: transparent; color: var(--muted); font-size: 13px; font-weight: 750; cursor: pointer;
+}
+.tab[aria-selected="true"] {
+  border-color: #42659a; background: linear-gradient(135deg, #27436e, #1d3152);
+  color: #fff; box-shadow: inset 0 1px rgb(255 255 255 / 9%), 0 4px 14px rgb(0 0 0 / 16%);
+}
+.tab:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.content { max-width: 1580px; margin: 0 auto; }
+[hidden] { display: none !important; }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 15px; }
+.card {
+  position: relative; min-width: 0; padding: clamp(16px, 2vw, 21px);
+  border: 1px solid var(--line); border-radius: 17px;
+  background: linear-gradient(145deg, rgb(19 29 48 / 97%), rgb(14 22 37 / 97%));
+  box-shadow: 0 13px 35px rgb(0 0 0 / 19%), inset 0 1px rgb(255 255 255 / 3%);
+}
+.card h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; font-size: 16px; letter-spacing: -.01em; }
+.card h2::before { flex: 0 0 3px; width: 3px; height: 17px; border-radius: 3px; background: linear-gradient(var(--blue), var(--violet)); content: ""; }
+.category-card { --category-accent: var(--blue); overflow: hidden; }
+.category-card::after { position: absolute; top: 0; right: 12px; left: 12px; height: 1px; background: var(--category-accent); opacity: .8; content: ""; }
+.category-card h2::before { background: var(--category-accent); }
+.level-card { --category-accent: var(--blue); }
+.gear-card { --category-accent: var(--gold); }
+.t3-card { --category-accent: var(--violet); }
+.tp-card { --category-accent: var(--green); }
+.grand-card { --category-accent: #ff9aaf; }
+.span12 { grid-column: span 12; }
+.span8 { grid-column: span 8; }
+.span6 { grid-column: span 6; }
+.span4 { grid-column: span 4; }
+h2 { margin: 0 0 11px; font-size: 17px; }
+h3 { margin: 18px 0 9px; font-size: 14px; color: #dce7ff; }
+.muted, .hint { color: var(--muted); }
+.hint { margin: 0 0 14px; font-size: 11px; line-height: 1.55; }
+.counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.field label { display: block; margin-bottom: 7px; color: #b7c5dd; font-size: 11px; font-weight: 650; }
+.counts .field label { height: 34px; line-height: 1.35; }
+input[type="text"] {
+  width: 100%; min-height: 43px; padding: 9px 12px; border: 1px solid #334661;
+  border-radius: 10px; background: linear-gradient(180deg, #0d1728, #0a1220); color: var(--text); outline: none;
+  font-variant-numeric: tabular-nums; transition: border-color .15s, box-shadow .15s;
+}
+input[type="text"]:hover { border-color: #4a6387; }
+input[type="text"]:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgb(131 181 255 / 12%); }
+input[type="number"] {
+  width: 100%; min-width: 82px; min-height: 36px; padding: 6px 8px;
+  border: 1px solid #334661; border-radius: 8px;
+  background: linear-gradient(180deg, #0d1728, #0a1220); color: var(--text);
+  font-size: 12px; font-variant-numeric: tabular-nums; text-align: right;
+}
+input[type="number"]:focus { border-color: var(--blue); outline: 2px solid rgb(131 181 255 / 22%); }
+input[aria-invalid="true"] { border-color: var(--red); }
+.allocation { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.alloc-card { padding: 11px; border: 1px solid #293952; border-radius: 12px; background: linear-gradient(150deg, #101b2e, #0c1525); }
+.alloc-card.inactive { opacity: .48; }
+.alloc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 7px; min-height: 34px; margin-bottom: 8px; }
+.alloc-head label { display: flex; flex: 0 0 auto; align-items: center; gap: 5px; color: var(--text); font-size: 12px; font-weight: 750; white-space: nowrap; cursor: pointer; }
+.alloc-head small { max-width: 76px; min-width: 0; color: var(--muted); font-size: 10px; line-height: 1.25; text-align: right; }
+.alloc-head input { flex: 0 0 auto; margin: 0; accent-color: var(--blue); }
+.alloc-card input[type="text"] { min-height: 38px; }
+.suffix { position: relative; }
+.suffix::after { position: absolute; top: 8px; right: 11px; color: #8192ad; font-size: 13px; font-weight: 700; content: "%"; pointer-events: none; }
+.suffix input { padding-right: 28px; }
+.total-line { display: flex; justify-content: space-between; gap: 12px; margin-top: 11px; padding: 10px 12px; border: 1px solid #24334b; border-radius: 10px; background: #0b1423; color: #c5d2e7; font-size: 12px; }
+.total-line strong { color: #f3f6ff; font-variant-numeric: tabular-nums; }
+.error { min-height: 18px; margin: 6px 0 0; color: var(--red); font-size: 11px; }
+.ok { color: var(--green); }
+.table-wrap { width: 100%; overflow-x: auto; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px 11px; border-bottom: 1px solid rgb(50 66 91 / 62%); text-align: right; white-space: nowrap; }
+th { background: rgb(10 18 31 / 55%); color: #9eafc9; font-size: 10px; font-weight: 800; letter-spacing: .075em; text-transform: uppercase; }
+th:first-child { border-radius: 8px 0 0; }
+th:last-child { border-radius: 0 8px 0 0; }
+td { color: #dce6f6; font-size: 12px; }
+th:first-child, td:first-child { text-align: left; }
+.number { font-variant-numeric: tabular-nums; }
+.table-wrap tbody tr:nth-child(even) td { background: rgb(255 255 255 / 1.5%); }
+.table-wrap tbody tr:hover td { background: rgb(131 181 255 / 5%); }
+.total-row td { border-top: 1px solid #405776; color: #fff; font-weight: 800; }
+.resource { color: #a9caff; font-weight: 750; }
+.resource[data-resource="bam"] { color: #ffbd75; }
+.resource[data-resource="nsoc"] { color: #6fddb0; }
+.resource[data-resource="gold"] { color: #f2ca78; }
+.resource[data-resource="bio"] { color: #e9a1c4; }
+.resource[data-resource="books"] { color: #b7a5ff; }
+.resource[data-resource="eod"] { color: #75d1e8; }
+.resource[data-resource="tcp"] { color: #98aaff; }
+.resource[data-resource="ac"] { color: #ffa783; }
+.resource[data-resource="mgf"] { color: #70d8cd; }
+.grand-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.grand-item {
+  position: relative; display: flex; min-width: 0; min-height: 78px; flex-direction: column;
+  justify-content: space-between; gap: 9px; padding: 12px 13px;
+  overflow: hidden; border: 1px solid #293852; border-radius: 12px;
+  background: linear-gradient(145deg, #121e32, #0d1626);
+}
+.grand-item::before { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--resource-color, var(--blue)); content: ""; }
+.grand-item[data-resource="bam"] { --resource-color: #ffbd75; }
+.grand-item[data-resource="nsoc"] { --resource-color: #6fddb0; }
+.grand-item[data-resource="gold"] { --resource-color: #f2ca78; }
+.grand-item[data-resource="bio"] { --resource-color: #e9a1c4; }
+.grand-item[data-resource="books"] { --resource-color: #b7a5ff; }
+.grand-item[data-resource="eod"] { --resource-color: #75d1e8; }
+.grand-item[data-resource="tcp"] { --resource-color: #98aaff; }
+.grand-item[data-resource="ac"] { --resource-color: #ffa783; }
+.grand-item[data-resource="mgf"] { --resource-color: #70d8cd; }
+.grand-label { color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
+.grand-item strong { overflow-wrap: anywhere; color: var(--resource-color, var(--blue)); font-size: clamp(15px, 1.45vw, 21px); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.farm-summary {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: 16px; padding: 15px 17px; border: 1px solid #314663; border-radius: 13px;
+  background: linear-gradient(110deg, #142641, #101a2d);
+}
+.farm-summary strong { display: block; color: var(--green); font-size: clamp(19px, 2.4vw, 27px); font-variant-numeric: tabular-nums; }
+.farm-summary span { display: block; color: #c3d1e6; font-size: 11px; }
+.farm-summary small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+.farm-unavailable { color: var(--gold) !important; }
+.farm-resource { color: #c9d8ee; font-weight: 750; }
+.farm-days { color: var(--green); font-weight: 750; }
+.farm-note { color: var(--muted); font-size: 11px; }
+.farm-forecast { margin-top: 21px; padding-top: 18px; border-top: 1px solid #293852; }
+.farm-forecast-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.farm-forecast-header h3 { margin: 0 0 8px; }
+.farm-days-input { display: flex; align-items: center; gap: 9px; color: #dce6f6; font-size: 12px; font-weight: 700; }
+.farm-days-input input { width: 120px; min-height: 38px; padding: 7px 10px; border: 1px solid #344661; border-radius: 8px; background: var(--field); color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+.farm-forecast-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 13px; }
+.farm-forecast-card { min-width: 0; padding: 14px; border: 1px solid #293852; border-radius: 12px; background: linear-gradient(145deg, #121e32, #0d1626); }
+.farm-forecast-card span { display: block; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; }
+.farm-forecast-card strong { display: block; margin-top: 6px; color: var(--green); font-size: clamp(18px, 2vw, 25px); font-variant-numeric: tabular-nums; }
+.farm-forecast-card small { display: block; min-height: 30px; margin-top: 5px; color: #aebdd3; font-size: 10px; line-height: 1.45; }
+.farm-input { width: 100%; min-width: 82px; min-height: 36px; padding: 6px 8px; border: 1px solid #344661; border-radius: 8px; background: var(--field); color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+input[aria-invalid="true"] { border-color: var(--red); }
+.badge { display: inline-flex; align-items: center; padding: 3px 8px; border: 1px solid #344d70; border-radius: 999px; background: #172945; color: #c6dcff; font-size: 9px; font-weight: 850; letter-spacing: .04em; vertical-align: 2px; }
+.rate-control { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 14px 0 0; padding: 9px 10px 10px; border: 1px solid #293b56; border-radius: 11px; background: linear-gradient(145deg, #101a2b, #0c1422); }
+.rate-control legend { padding: 0 5px; font-size: 10px !important; font-weight: 750; letter-spacing: .045em; text-transform: uppercase; }
+.rate-option { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border: 1px solid transparent; border-radius: 7px; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; }
+.rate-option:has(input:checked) { border-color: #385785; background: #1b2d4d; color: #fff; }
+.rate-option input { margin: 0; accent-color: var(--blue); }
+.section-title { display: flex; min-height: 34px; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.section-title h2 { margin-bottom: 0; }
+.source-note { margin: 15px 0 0; color: var(--muted); font-size: 11px; }
+@media (max-width: 900px) {
+  .span8 { grid-column: span 12; }
+  .span4 { grid-column: span 6; }
+  .grand-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .counts .field label { height: 54px; }
+}
+@media (max-width: 720px) {
+  .header { display: block; }
+  .offline-pill { margin-top: 16px; }
+  .tabs { width: 100%; }
+  .tab { flex: 1; min-width: 0; padding-right: 8px; padding-left: 8px; }
+  .farm-forecast-grid { grid-template-columns: 1fr; }
+  .farm-forecast-header { align-items: flex-start; }
+  .grid > .span6, .grid > .span4 { grid-column: span 12; }
+  .grand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .allocation { grid-template-columns: 1fr; }
+  .counts { grid-template-columns: 1fr; }
+  .counts .field label { height: auto; }
+  .app { padding: 14px 12px 28px; }
+  .header { border-radius: 17px; }
+  .tabs { top: 7px; }
+  th, td { padding: 8px 7px; }
+}
+@media (max-width: 420px) {
+  .tab { flex: 1; min-width: 0; padding: 9px 12px; }
+  .rate-control { gap: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; transform: none; will-change: auto; }
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="header">
+    <div>
+      <div class="eyebrow">Marvel Future Fight · Native T1</div>
+      <h1>Native T1 Resource Calculator</h1>
+      <p class="subtitle">Plan Level 60–70, Gear 21–25 and T3 / Transcended Potential resources. All data and calculations are contained in this offline file.</p>
+    </div>
+    <div class="offline-pill"><span class="offline-dot" aria-hidden="true"></span>Offline-ready · self-contained</div>
+  </header>
+
+  <nav class="tabs" id="calculatorTabs" role="tablist" aria-label="Calculator sections">
+    <button class="tab" id="calculatorTab" type="button" role="tab" aria-selected="true" aria-controls="calculatorPanel">Calculator</button>
+    <button class="tab" id="dataTab" type="button" role="tab" aria-selected="false" aria-controls="dataPanel" tabindex="-1">Data</button>
+    <button class="tab" id="dailyFarmTab" type="button" role="tab" aria-selected="false" aria-controls="dailyFarmPanel" tabindex="-1">Daily Farm</button>
+  </nav>
+
+  <section class="content" id="calculatorPanel" role="tabpanel" aria-labelledby="calculatorTab">
+    <div class="grid">
+      <section class="card span6" aria-labelledby="countsHeading">
+        <h2 id="countsHeading">Character counts</h2>
+        <div class="counts">
+          <div class="field">
+            <label for="t3Count">Native T1 characters going to T3</label>
+            <input id="t3Count" type="text" inputmode="numeric" autocomplete="off" value="28" aria-describedby="countError">
+          </div>
+          <div class="field">
+            <label for="tpCount">Native T1 characters going to Transcended Potential (TP)</label>
+            <input id="tpCount" type="text" inputmode="numeric" autocomplete="off" value="32" aria-describedby="countError">
+          </div>
+        </div>
+        <p id="countError" class="error" aria-live="polite"></p>
+        <div class="total-line"><span>Total characters</span><strong id="totalCharacters">60</strong></div>
+        <fieldset class="rate-control">
+          <legend class="muted" style="font-size:12px">Gear and advancement cost</legend>
+          <label class="rate-option"><input type="radio" name="advancementRate" value="1" checked>100%</label>
+          <label class="rate-option"><input type="radio" name="advancementRate" value="0.75">75%</label>
+        </fieldset>
+        <p class="hint" style="margin:8px 0 0">Applies to Gear 21–25, T3 Advancement, and TP Advancement. Transcend Skill Level Up remains at 100%.</p>
+      </section>
+
+      <section class="card span6" aria-labelledby="allocationHeading">
+        <div class="section-title"><h2 id="allocationHeading">Level 60–70 allocation</h2><span class="badge">Only applies here</span></div>
+        <p class="hint">Select one or more resources. Selected percentages must total exactly 100%. Values are never adjusted automatically.</p>
+        <div class="allocation">
+          <div class="alloc-card" data-allocation="ccf">
+            <div class="alloc-head"><label><input id="useCcf" type="checkbox" checked>CCF</label><small>Cosmic Cube Fragments</small></div>
+            <div class="suffix"><input id="pctCcf" type="text" inputmode="decimal" value="40" aria-label="CCF allocation percentage"></div>
+          </div>
+          <div class="alloc-card" data-allocation="bam">
+            <div class="alloc-head"><label><input id="useBam" type="checkbox" checked>BAM</label><small>Black Anti-Matter</small></div>
+            <div class="suffix"><input id="pctBam" type="text" inputmode="decimal" value="35" aria-label="BAM allocation percentage"></div>
+          </div>
+          <div class="alloc-card" data-allocation="nsoc">
+            <div class="alloc-head"><label><input id="useNsoc" type="checkbox" checked>NSOC</label><small>Non-Specific Organic Catalyst</small></div>
+            <div class="suffix"><input id="pctNsoc" type="text" inputmode="decimal" value="25" aria-label="NSOC allocation percentage"></div>
+          </div>
+        </div>
+        <div class="total-line"><strong>Selected percentage total</strong><strong id="allocationTotal">100%</strong></div>
+        <p id="allocationError" class="error" aria-live="polite"></p>
+      </section>
+
+      <section class="card span8 category-card level-card" aria-labelledby="levelHeading">
+        <h2 id="levelHeading">Level 60–70</h2>
+        <p class="hint">Discounted Level 60–70 requirements for all characters. Gold and Biometrics remain at 100%; Gold uses K/M/B notation.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Resource</th><th>Total requirement</th></tr></thead>
+            <tbody id="levelTotals"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card span4 category-card gear-card" aria-labelledby="gearHeading">
+        <h2 id="gearHeading">Gear 21–25 <span class="badge" id="gearRateBadge">100%</span></h2>
+        <p class="hint">Total requirement for all characters at the selected rate.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Resource</th><th>Total requirement</th></tr></thead>
+          <tbody id="gearRows"></tbody>
+        </table></div>
+      </section>
+
+      <section class="card span6 category-card t3-card" aria-labelledby="t3Heading">
+        <h2 id="t3Heading">T3 Advancement <span class="badge" id="t3RateBadge">100%</span></h2>
+        <p class="hint">Total requirement for the T3 character count at the selected rate.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Resource</th><th>Total requirement</th></tr></thead>
+          <tbody id="t3Rows"></tbody>
+        </table></div>
+      </section>
+
+      <section class="card span6 category-card tp-card" aria-labelledby="tpHeading">
+        <h2 id="tpHeading">TP costs · all categories <span class="badge" id="tpRateBadge">Advancement 100%</span></h2>
+        <p class="hint">Combines TP Advancement, Additional TP Advancement, and Transcend Skill Level Up. Advancement uses the selected rate; skill level-up remains at 100%.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Resource</th><th>Total requirement</th></tr></thead>
+          <tbody id="tpTotalRows"></tbody>
+        </table></div>
+      </section>
+
+      <section class="card span12 category-card grand-card" aria-labelledby="grandHeading">
+        <h2 id="grandHeading">Overall cost · all categories</h2>
+        <p class="hint">Combined resource totals across Level 60–70, Gear 21–25, all advancement categories, and TP skill level-up.</p>
+        <div class="grand-grid" id="grandTotals" aria-label="Overall total by resource"></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="content" id="dataPanel" role="tabpanel" aria-labelledby="dataTab" hidden>
+    <div class="grid">
+      <section class="card span12" aria-labelledby="dataLevelHeading">
+        <h2 id="dataLevelHeading">Level 60–70 · per character</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Level range</th><th>CCF</th><th>BAM</th><th>NSOC</th><th>Gold</th><th>Biometrics</th></tr></thead>
+          <tbody id="dataLevelRows"></tbody>
+          <tfoot><tr class="total-row"><td>Full per-character cost</td><td id="dataPerCcf"></td><td id="dataPerBam"></td><td id="dataPerNsoc"></td><td id="dataPerGold"></td><td id="dataPerBio"></td></tr></tfoot>
+        </table></div>
+      </section>
+      <section class="card span6" aria-labelledby="dataGearHeading">
+        <h2 id="dataGearHeading">Gear 21–25 · per character</h2>
+        <div class="table-wrap"><table><thead><tr><th>Resource</th><th>Cost</th></tr></thead><tbody id="dataGearRows"></tbody></table></div>
+      </section>
+      <section class="card span6" aria-labelledby="dataT3Heading">
+        <h2 id="dataT3Heading">T3 Advancement · per character</h2>
+        <div class="table-wrap"><table><thead><tr><th>Resource</th><th>Cost</th></tr></thead><tbody id="dataT3Rows"></tbody></table></div>
+      </section>
+      <section class="card span6" aria-labelledby="dataTpHeading">
+        <h2 id="dataTpHeading">Transcended Potential Advancement · per character</h2>
+        <div class="table-wrap"><table><thead><tr><th>Resource</th><th>Cost</th></tr></thead><tbody id="dataTpRows"></tbody></table></div>
+      </section>
+      <section class="card span6" aria-labelledby="dataTpAdditionalHeading">
+        <h2 id="dataTpAdditionalHeading">Additional TP Advancement · per character</h2>
+        <div class="table-wrap"><table><thead><tr><th>Resource</th><th>Cost</th></tr></thead><tbody id="dataTpAdditionalRows"></tbody></table></div>
+      </section>
+      <section class="card span6" aria-labelledby="dataSkillHeading">
+        <h2 id="dataSkillHeading">Transcend Skill Level Up · per TP character</h2>
+        <div class="table-wrap"><table><thead><tr><th>Resource</th><th>Cost</th></tr></thead><tbody id="dataSkillRows"></tbody></table></div>
+      </section>
+    </div>
+    <p class="source-note">This read-only view and the calculator are rendered from the same hardcoded data object.</p>
+  </section>
+
+  <section class="content" id="dailyFarmPanel" role="tabpanel" aria-labelledby="dailyFarmTab" hidden>
+    <div class="grid">
+      <section class="card span12 category-card level-card" aria-labelledby="farmHeading">
+        <h2 id="farmHeading">Daily Farm Planner <span class="badge">Based on overall requirements</span></h2>
+        <p class="hint">Edit the amount you earn per day and any weekly bonus. Days are estimated separately per resource using the Overall Cost from Calculator. Weekly rewards are counted every 7th day.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Resource</th><th>Daily min</th><th>Daily max</th><th>Weekly bonus</th><th>Overall needed</th><th>Estimated days</th></tr>
+            </thead>
+            <tbody id="farmRows"></tbody>
+          </table>
+        </div>
+        <p id="farmError" class="error" aria-live="polite"></p>
+        <div class="farm-summary">
+          <div>
+            <span>Estimated time to meet all farmable requirements</span>
+            <strong id="farmOverallDays">—</strong>
+            <small id="farmOverallNote">Fast estimate uses the high daily rate; conservative estimate uses the low rate.</small>
+          </div>
+          <span class="badge" id="farmBottleneck">Longest farmable requirement: —</span>
+        </div>
+        <p class="farm-note">Resources with no daily or weekly rate are marked “Not farmed” and excluded from the farmable-duration estimate. Enter a rate to include them.</p>
+        <section class="farm-forecast" aria-labelledby="farmForecastHeading">
+          <div class="farm-forecast-header">
+            <div>
+              <h3 id="farmForecastHeading">Farm-days completion forecast</h3>
+              <p class="hint">Estimate how many of your planned T3s, TPs, or combined advancements you can complete after farming for the entered number of days.</p>
+            </div>
+            <label class="farm-days-input" for="farmDays">
+              <span>Farming days</span>
+              <input id="farmDays" type="number" min="0" step="1" value="30" inputmode="numeric" aria-describedby="farmForecastNote">
+            </label>
+          </div>
+          <p id="farmForecastError" class="error" aria-live="polite"></p>
+          <div class="farm-forecast-grid" aria-live="polite">
+            <div class="farm-forecast-card">
+              <span>T3 completions</span>
+              <strong id="forecastT3">—</strong>
+              <small id="forecastT3Detail">Based on your T3 target.</small>
+            </div>
+            <div class="farm-forecast-card">
+              <span>TP completions</span>
+              <strong id="forecastTp">—</strong>
+              <small id="forecastTpDetail">Based on your TP target.</small>
+            </div>
+            <div class="farm-forecast-card">
+              <span>Combined completions</span>
+              <strong id="forecastCombined">—</strong>
+              <small id="forecastCombinedDetail">T3/TP split will appear here.</small>
+            </div>
+          </div>
+          <p class="farm-note" id="farmForecastNote">Range is conservative (Daily min) to optimistic (Daily max). Assumes zero starting stock for farmed materials and up to <span id="bookStockCap">200</span> total books available for T3. Books are not farmed.</p>
+        </section>
+      </section>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const DATA = {
+  level6070: [
+    { from: "60–62", ccf: 44, bam: 241, nsoc: 200, gold: 500000, bio: 361 },
+    { from: "62–64", ccf: 86, bam: 481, nsoc: 400, gold: 1000000, bio: 424 },
+    { from: "64–66", ccf: 129, bam: 725, nsoc: 603, gold: 1500000, bio: 477 },
+    { from: "66–68", ccf: 256, bam: 1450, nsoc: 1205, gold: 3000000, bio: 537 },
+    { from: "68–70", ccf: 341, bam: 1924, nsoc: 1613, gold: 4000000, bio: 604 }
+  ],
+  gear2125: { bam: 3000, eod: 1500, tcp: 1500, gold: 4000000 },
+  t3: { books: 10, ccf: 800, eod: 1000, tcp: 500, gold: 2500000 },
+  tp: { ccf: 240, ac: 350, mgf: 1000, gold: 1000000 },
+  tpAdditional: { ac: 100, mgf: 200, gold: 500000 },
+  transcendSkill: { bam: 720, nsoc: 180, ac: 350, gold: 2600000 }
+};
+const FARM_DEFAULTS = [
+  { key: "ccf", min: 200, max: 250, weekly: 0 },
+  { key: "bam", min: 600, max: 600, weekly: 0 },
+  { key: "nsoc", min: 300, max: 350, weekly: 0 },
+  { key: "gold", min: 20000000, max: 20000000, weekly: 0 },
+  { key: "bio", min: 1000, max: 1000, weekly: 0 },
+  { key: "eod", min: 200, max: 250, weekly: 600 },
+  { key: "tcp", min: 200, max: 200, weekly: 600 },
+  { key: "ac", min: 125, max: 125, weekly: 0 },
+  { key: "mgf", min: 100, max: 100, weekly: 0 }
+];
+const MAX_AVAILABLE_BOOKS = 200;
+
+const $ = id => document.getElementById(id);
+const RESOURCES = ["ccf", "bam", "nsoc"];
+const LEVEL_RESOURCES = ["ccf", "bam", "nsoc", "gold", "bio"];
+const TP_RESOURCES = ["ccf", "bam", "nsoc", "ac", "mgf", "gold"];
+const GRAND_RESOURCES = ["ccf", "bam", "nsoc", "gold", "bio", "books", "eod", "tcp", "ac", "mgf"];
+const LABELS = {
+  ccf: "CCF", bam: "BAM", nsoc: "NSOC", gold: "Gold", bio: "Biometrics",
+  eod: "EOD", tcp: "TCP", books: "Books", ac: "AC", mgf: "MGF"
+};
+const ALLOCATION_INPUTS = {
+  ccf: { check: "useCcf", percent: "pctCcf" },
+  bam: { check: "useBam", percent: "pctBam" },
+  nsoc: { check: "useNsoc", percent: "pctNsoc" }
+};
+const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+const format = value => Number.isFinite(value) ? numberFormat.format(value) : "—";
+const formatGold = value => {
+  if (!Number.isFinite(value)) return "—";
+  const magnitude = Math.abs(value);
+  if (magnitude >= 1e9) return format(value / 1e9) + "B";
+  if (magnitude >= 1e6) return format(value / 1e6) + "M";
+  if (magnitude >= 1e3) return format(value / 1e3) + "K";
+  return format(value);
+};
+const formatResource = (resource, value) => resource === "gold" ? formatGold(value) : format(value);
+const formatPercent = value => Number.isFinite(value)
+  ? new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 }).format(value) + "%"
+  : "—";
+const sumLevel = key => DATA.level6070.reduce((total, row) => total + row[key], 0);
+
+function readCount(id) {
+  const raw = $(id).value;
+  if (!/^\d+$/.test(raw)) return null;
+  const value = Number(raw);
+  return Number.isSafeInteger(value) ? value : null;
+}
+
+function readPercentage(id) {
+  const raw = $(id).value.trim();
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) return null;
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 0 && value <= 100 ? value : null;
+}
+
+function getAllocation() {
+  const percentages = {};
+  let total = 0;
+  let selected = 0;
+  let validValues = true;
+  for (const resource of RESOURCES) {
+    const input = ALLOCATION_INPUTS[resource];
+    const enabled = $(input.check).checked;
+    const percentInput = $(input.percent);
+    const card = percentInput.closest(".alloc-card");
+    percentInput.disabled = !enabled;
+    card.classList.toggle("inactive", !enabled);
+    if (!enabled) {
+      percentages[resource] = 0;
+      continue;
+    }
+    selected++;
+    const value = readPercentage(input.percent);
+    if (value === null) {
+      percentages[resource] = null;
+      validValues = false;
+    } else {
+      percentages[resource] = value;
+      total += value;
+    }
+  }
+  const valid = validValues && selected > 0 && Math.abs(total - 100) <= 1e-8;
+  return { percentages, total, selected, valid };
+}
+
+function allocationMessage(allocation) {
+  if (allocation.selected === 0) return "Select at least one resource.";
+  if (!allocation.valid) return "Enter valid selected percentages from 0 to 100 that add up to exactly 100%.";
+  return "Allocation valid.";
+}
+
+function initializeFarmTable() {
+  $("farmRows").innerHTML = FARM_DEFAULTS.map(({ key, min, max, weekly }) => `
+    <tr>
+      <td class="farm-resource resource" data-resource="${key}">${LABELS[key]}</td>
+      <td><input class="farm-input" id="farm-${key}-min" type="number" min="0" step="any" value="${min}" aria-label="${LABELS[key]} minimum per day"></td>
+      <td><input class="farm-input" id="farm-${key}-max" type="number" min="0" step="any" value="${max}" aria-label="${LABELS[key]} maximum per day"></td>
+      <td><input class="farm-input" id="farm-${key}-weekly" type="number" min="0" step="any" value="${weekly}" aria-label="${LABELS[key]} weekly bonus"></td>
+      <td id="farm-${key}-required">—</td>
+      <td class="farm-days" id="farm-${key}-days">—</td>
+    </tr>
+  `).join("");
+  for (const { key } of FARM_DEFAULTS) {
+    for (const suffix of ["min", "max", "weekly"]) {
+      $("farm-" + key + "-" + suffix).addEventListener("input", render);
+    }
+  }
+}
+
+function readFarmRates() {
+  const rates = {};
+  const errors = [];
+  for (const { key } of FARM_DEFAULTS) {
+    const minInput = $("farm-" + key + "-min");
+    const maxInput = $("farm-" + key + "-max");
+    const weeklyInput = $("farm-" + key + "-weekly");
+    const values = [minInput, maxInput, weeklyInput].map(input => {
+      const raw = input.value.trim();
+      const value = raw === "" ? null : Number(raw);
+      return Number.isFinite(value) && value >= 0 ? value : null;
+    });
+    const invalid = values.some(value => value === null) || (values[0] !== null && values[1] !== null && values[0] > values[1]);
+    for (const input of [minInput, maxInput, weeklyInput]) input.setAttribute("aria-invalid", invalid ? "true" : "false");
+    if (invalid) {
+      errors.push(values[0] !== null && values[1] !== null && values[0] > values[1]
+        ? LABELS[key] + " minimum exceeds maximum."
+        : "Enter non-negative rates for " + LABELS[key] + ".");
+      rates[key] = null;
+    } else {
+      rates[key] = { min: values[0], max: values[1], weekly: values[2] };
+    }
+  }
+  return { rates, errors };
+}
+
+function daysToTarget(target, perDay, perWeek) {
+  if (target <= 0) return 0;
+  if (perDay <= 0 && perWeek <= 0) return null;
+  let low = 0;
+  let high = perDay > 0
+    ? Math.ceil(target / perDay)
+    : Math.ceil(target / perWeek) * 7;
+  if (!Number.isSafeInteger(high)) return null;
+  high = Math.max(1, high);
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    const accumulated = middle * perDay + Math.floor(middle / 7) * perWeek;
+    if (accumulated >= target) high = middle;
+    else low = middle + 1;
+  }
+  return low;
+}
+
+function dayText(days) {
+  return new Intl.NumberFormat("en-US").format(days) + (days === 1 ? " day" : " days");
+}
+
+function perCharacterCosts(type, allocation, rate) {
+  const costs = Object.fromEntries(GRAND_RESOURCES.map(key => [key, 0]));
+  for (const key of LEVEL_RESOURCES) {
+    const levelShare = RESOURCES.includes(key) ? allocation.percentages[key] / 100 : 1;
+    costs[key] += sumLevel(key) * levelShare;
+  }
+  const addCosts = (data, multiplier) => {
+    for (const [key, value] of Object.entries(data)) costs[key] += value * multiplier;
+  };
+  addCosts(DATA.gear2125, rate);
+  if (type === "t3") {
+    addCosts(DATA.t3, rate);
+  } else {
+    addCosts(DATA.tp, rate);
+    addCosts(DATA.tpAdditional, rate);
+    addCosts(DATA.transcendSkill, 1);
+  }
+  return costs;
+}
+
+function farmStockForDays(days, rates, dailyField) {
+  const stock = {};
+  const completedWeeks = Math.floor(days / 7);
+  for (const { key } of FARM_DEFAULTS) {
+    const rate = rates[key];
+    const amount = rate[dailyField] * days + rate.weekly * completedWeeks;
+    if (!Number.isFinite(amount)) return null;
+    stock[key] = amount;
+  }
+  stock.books = MAX_AVAILABLE_BOOKS;
+  return stock;
+}
+
+function maxCompletions(target, costs, stock) {
+  let maximum = target;
+  for (const key of GRAND_RESOURCES) {
+    const cost = costs[key] || 0;
+    if (cost > 0) maximum = Math.min(maximum, Math.floor((stock[key] || 0) / cost + 1e-9));
+  }
+  return Math.max(0, maximum);
+}
+
+function combinedFeasibility(total, t3Limit, tpLimit, t3Costs, tpCosts, stock) {
+  let minimumT3 = Math.max(0, total - tpLimit);
+  let maximumT3 = Math.min(t3Limit, total);
+  for (const key of GRAND_RESOURCES) {
+    const t3Cost = t3Costs[key] || 0;
+    const tpCost = tpCosts[key] || 0;
+    const difference = t3Cost - tpCost;
+    const available = stock[key] || 0;
+    const baseCost = tpCost * total;
+    if (difference > 0) {
+      maximumT3 = Math.min(maximumT3, Math.floor((available - baseCost) / difference + 1e-9));
+    } else if (difference < 0) {
+      minimumT3 = Math.max(minimumT3, Math.ceil((baseCost - available) / -difference - 1e-9));
+    } else if (baseCost > available + 1e-7) {
+      return null;
+    }
+    if (minimumT3 > maximumT3) return null;
+  }
+  const capacityTotal = t3Limit + tpLimit;
+  const desiredT3 = capacityTotal > 0 ? Math.round(total * t3Limit / capacityTotal) : 0;
+  const t3 = Math.max(minimumT3, Math.min(maximumT3, desiredT3));
+  return { t3, tp: total - t3, total };
+}
+
+function maxCombinedCompletions(t3Limit, tpLimit, t3Costs, tpCosts, stock) {
+  let low = 0;
+  let high = Math.min(Number.MAX_SAFE_INTEGER, t3Limit + tpLimit);
+  let best = { t3: 0, tp: 0, total: 0 };
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2);
+    const combination = combinedFeasibility(middle, t3Limit, tpLimit, t3Costs, tpCosts, stock);
+    if (combination) {
+      best = combination;
+      low = middle + 1;
+    } else {
+      high = middle - 1;
+    }
+  }
+  return best;
+}
+
+function completionRange(minimum, maximum) {
+  return minimum === maximum ? format(minimum) : format(minimum) + "–" + format(maximum);
+}
+
+function renderCompletionForecast(rates, rateErrors, plan, calculatorError) {
+  $("forecastT3").textContent = "—";
+  $("forecastTp").textContent = "—";
+  $("forecastCombined").textContent = "—";
+  $("farmForecastError").textContent = "";
+  const dayInput = $("farmDays");
+  const rawDays = dayInput.value.trim();
+  const days = rawDays === "" ? null : Number(rawDays);
+  const daysValid = Number.isSafeInteger(days) && days >= 0;
+  dayInput.setAttribute("aria-invalid", daysValid ? "false" : "true");
+
+  const errors = [...(calculatorError ? [calculatorError] : []), ...rateErrors];
+  if (!daysValid) errors.push("Enter a non-negative whole number of farming days.");
+  if (errors.length) {
+    $("farmForecastError").textContent = errors.join(" ");
+    $("forecastT3Detail").textContent = "—";
+    $("forecastTpDetail").textContent = "—";
+    $("forecastCombinedDetail").textContent = "—";
+    return;
+  }
+  if (!plan) {
+    $("farmForecastError").textContent = "Valid character counts and Level 60–70 allocation are needed.";
+    $("forecastT3Detail").textContent = "—";
+    $("forecastTpDetail").textContent = "—";
+    $("forecastCombinedDetail").textContent = "—";
+    return;
+  }
+
+  const conservativeStock = farmStockForDays(days, rates, "min");
+  const optimisticStock = farmStockForDays(days, rates, "max");
+  if (!conservativeStock || !optimisticStock) {
+    $("farmForecastError").textContent = "These farming rates and days are too large to calculate safely.";
+    $("forecastT3Detail").textContent = "—";
+    $("forecastTpDetail").textContent = "—";
+    $("forecastCombinedDetail").textContent = "—";
+    return;
+  }
+
+  const t3Costs = perCharacterCosts("t3", plan.allocation, plan.rate);
+  const tpCosts = perCharacterCosts("tp", plan.allocation, plan.rate);
+  const t3Low = maxCompletions(Number.MAX_SAFE_INTEGER, t3Costs, conservativeStock);
+  const t3High = maxCompletions(Number.MAX_SAFE_INTEGER, t3Costs, optimisticStock);
+  const tpLow = maxCompletions(Number.MAX_SAFE_INTEGER, tpCosts, conservativeStock);
+  const tpHigh = maxCompletions(Number.MAX_SAFE_INTEGER, tpCosts, optimisticStock);
+  const combinedLow = maxCombinedCompletions(t3Low, tpLow, t3Costs, tpCosts, conservativeStock);
+  const combinedHigh = maxCombinedCompletions(t3High, tpHigh, t3Costs, tpCosts, optimisticStock);
+
+  $("forecastT3").textContent = completionRange(t3Low, t3High);
+  $("forecastTp").textContent = completionRange(tpLow, tpHigh);
+  $("forecastCombined").textContent = completionRange(combinedLow.total, combinedHigh.total);
+  $("forecastT3Detail").textContent = "Maximum T3s supported by farmed resources and available books.";
+  $("forecastTpDetail").textContent = "Maximum TPs supported by farmed resources.";
+  const lowSplit = format(combinedLow.t3) + " T3 + " + format(combinedLow.tp) + " TP";
+  const highSplit = format(combinedHigh.t3) + " T3 + " + format(combinedHigh.tp) + " TP";
+  $("forecastCombinedDetail").textContent = combinedLow.total === combinedHigh.total
+    ? lowSplit + "; maximum total completions."
+    : "Conservative: " + lowSplit + ". Optimistic: " + highSplit + ".";
+}
+
+function renderDailyFarm(overall, calculatorError = "", plan = null) {
+  const { rates, errors } = readFarmRates();
+  renderCompletionForecast(rates, errors, plan, calculatorError);
+  const errorMessages = [...(calculatorError ? [calculatorError] : []), ...errors];
+  $("farmError").textContent = errorMessages.join(" ");
+  const estimates = [];
+  const unfarmed = [];
+  const unavailable = [];
+
+  for (const { key } of FARM_DEFAULTS) {
+    const required = overall === null ? null : (overall[key] || 0);
+    $("farm-" + key + "-required").textContent = required === null ? "—" : formatResource(key, required);
+    const rate = rates[key];
+    if (required === null || rate === null) {
+      $("farm-" + key + "-days").textContent = "—";
+      continue;
+    }
+    if (required === 0) {
+      $("farm-" + key + "-days").textContent = "0 days";
+      continue;
+    }
+    if (rate.max === 0 && rate.weekly === 0) {
+      $("farm-" + key + "-days").textContent = "Not farmed";
+      unfarmed.push(LABELS[key]);
+      continue;
+    }
+    const fastest = daysToTarget(required, rate.max, rate.weekly);
+    const slowest = daysToTarget(required, rate.min, rate.weekly);
+    if (fastest === null && slowest === null) {
+      $("farm-" + key + "-days").textContent = "Estimate unavailable";
+      unavailable.push(LABELS[key]);
+      continue;
+    }
+    const duration = fastest === slowest
+      ? dayText(fastest)
+      : (fastest === null ? "—" : dayText(fastest)) + " – " + (slowest === null ? "No low-rate estimate" : dayText(slowest));
+    $("farm-" + key + "-days").textContent = duration;
+    estimates.push({ key, fastest, slowest });
+  }
+
+  if (overall === null) {
+    $("farmOverallDays").textContent = "—";
+    $("farmOverallNote").textContent = "Valid character counts and allocation are needed for farm estimates.";
+    $("farmBottleneck").textContent = "Longest farmable requirement: —";
+    return;
+  }
+  if (errors.length) {
+    $("farmOverallDays").textContent = "Check rates";
+    $("farmOverallNote").textContent = "Fix the highlighted daily farm values to calculate estimates.";
+    $("farmBottleneck").textContent = "Longest farmable requirement: —";
+    return;
+  }
+  if (estimates.length === 0) {
+    $("farmOverallDays").textContent = "No farmable requirements";
+    $("farmOverallNote").textContent = "All current overall requirements are zero or have no farm rate.";
+    $("farmBottleneck").textContent = "Longest farmable requirement: —";
+    return;
+  }
+
+  const fastRateEstimates = estimates.filter(item => item.fastest !== null);
+  const fastest = fastRateEstimates.length ? Math.max(...fastRateEstimates.map(item => item.fastest)) : null;
+  const lowRateEstimates = estimates.filter(item => item.slowest !== null);
+  const slowest = lowRateEstimates.length === estimates.length
+    ? Math.max(...lowRateEstimates.map(item => item.slowest))
+    : null;
+  $("farmOverallDays").textContent = fastest === null
+    ? "Estimate unavailable"
+    : slowest === null
+      ? dayText(fastest) + " – open-ended"
+      : fastest === slowest ? dayText(fastest) : dayText(fastest) + " – " + dayText(slowest);
+  const bottleneck = lowRateEstimates.sort((a, b) => b.slowest - a.slowest)[0];
+  const fastestBottleneck = fastRateEstimates.sort((a, b) => b.fastest - a.fastest)[0];
+  const longestKey = bottleneck ? bottleneck.key : (fastestBottleneck && fastestBottleneck.key);
+  $("farmBottleneck").textContent = longestKey
+    ? "Longest farmable requirement: " + LABELS[longestKey]
+    : "Longest farmable requirement: —";
+  const notes = [];
+  if (unfarmed.length) notes.push("No farm rate: " + unfarmed.join(", ") + ".");
+  if (unavailable.length) notes.push("Estimate unavailable for: " + unavailable.join(", ") + ".");
+  notes.push("Fast estimate uses the high daily rate; conservative estimate uses the low rate. Weekly bonuses count every 7th day.");
+  $("farmOverallNote").textContent = notes.join(" ");
+}
+
+function renderData() {
+  $("dataLevelRows").innerHTML = DATA.level6070.map(row =>
+    `<tr><td>${row.from}</td>${LEVEL_RESOURCES.map(key => `<td>${formatResource(key, row[key])}</td>`).join("")}</tr>`
+  ).join("");
+  for (const key of LEVEL_RESOURCES) {
+    const suffix = { ccf: "Ccf", bam: "Bam", nsoc: "Nsoc", gold: "Gold", bio: "Bio" }[key];
+    $("dataPer" + suffix).textContent = formatResource(key, sumLevel(key));
+  }
+  const dataRows = data => Object.entries(data)
+    .map(([key, value]) => `<tr><td class="resource" data-resource="${key}">${LABELS[key]}</td><td>${formatResource(key, value)}</td></tr>`).join("");
+  $("dataGearRows").innerHTML = dataRows(DATA.gear2125);
+  $("dataT3Rows").innerHTML = dataRows(DATA.t3);
+  $("dataTpRows").innerHTML = dataRows(DATA.tp);
+  $("dataTpAdditionalRows").innerHTML = dataRows(DATA.tpAdditional);
+  $("dataSkillRows").innerHTML = dataRows(DATA.transcendSkill);
+}
+
+function renderGrandTotals(totals = null) {
+  $("grandTotals").innerHTML = GRAND_RESOURCES.map(key =>
+    `<div class="grand-item" data-resource="${key}"><span class="grand-label">${LABELS[key]}</span><strong>${totals === null ? "—" : formatResource(key, totals[key])}</strong></div>`
+  ).join("");
+}
+
+function renderInvalidMain() {
+  $("levelTotals").innerHTML = LEVEL_RESOURCES.map(key =>
+    `<tr><td class="resource" data-resource="${key}">${LABELS[key]}</td><td>—</td></tr>`
+  ).join("");
+  $("gearRows").innerHTML = Object.keys(DATA.gear2125)
+    .map(key => `<tr><td class="resource" data-resource="${key}">${LABELS[key]}</td><td>—</td></tr>`).join("");
+  $("t3Rows").innerHTML = Object.keys(DATA.t3)
+    .map(key => `<tr><td class="resource" data-resource="${key}">${LABELS[key]}</td><td>—</td></tr>`).join("");
+  $("tpTotalRows").innerHTML = TP_RESOURCES.map(key =>
+    `<tr><td class="resource" data-resource="${key}">${LABELS[key]}</td><td>—</td></tr>`
+  ).join("");
+  renderGrandTotals();
+}
+
+function render() {
+  renderData();
+  const t3 = readCount("t3Count");
+  const tp = readCount("tpCount");
+  const countsValid = t3 !== null && tp !== null && Number.isSafeInteger(t3 + tp);
+  $("countError").textContent = countsValid
+    ? ""
+    : "Enter a non-negative whole number within JavaScript's safe integer range.";
+  $("totalCharacters").textContent = countsValid ? format(t3 + tp) : "—";
+
+  const allocation = getAllocation();
+  $("allocationTotal").textContent = formatPercent(allocation.total);
+  $("allocationTotal").classList.toggle("ok", allocation.valid);
+  $("allocationError").textContent = allocationMessage(allocation);
+  $("allocationError").classList.toggle("ok", allocation.valid);
+
+  const rate = Number(document.querySelector('input[name="advancementRate"]:checked').value);
+  const rateLabel = formatPercent(rate * 100);
+  $("gearRateBadge").textContent = rateLabel;
+  $("t3RateBadge").textContent = rateLabel;
+  $("tpRateBadge").textContent = "Advancement " + rateLabel;
+
+  if (!countsValid) {
+    renderInvalidMain();
+    renderDailyFarm(null, "Valid character counts are required.");
+    return;
+  }
+
+  const totalCharacters = t3 + tp;
+
+  const level = Object.fromEntries(LEVEL_RESOURCES.map(key => [key, sumLevel(key) * totalCharacters]));
+  for (const key of RESOURCES) {
+    level[key] = allocation.valid ? level[key] * allocation.percentages[key] / 100 : null;
+  }
+  $("levelTotals").innerHTML = LEVEL_RESOURCES.map(key => {
+    return `<tr><td class="resource" data-resource="${key}">${LABELS[key]}</td><td>${level[key] === null ? "—" : formatResource(key, level[key])}</td></tr>`;
+  }).join("");
+
+  const scaleCategory = (data, count, multiplier = rate) => Object.fromEntries(
+    Object.entries(data).map(([key, cost]) => [key, cost * count * multiplier])
+  );
+  const gear = scaleCategory(DATA.gear2125, totalCharacters);
+  const t3Advancement = scaleCategory(DATA.t3, t3);
+  const tpAdvancement = scaleCategory(DATA.tp, tp);
+  const tpAdditionalAdvancement = scaleCategory(DATA.tpAdditional, tp);
+  const skill = scaleCategory(DATA.transcendSkill, tp, 1);
+  const renderCategory = (targetId, category) => {
+    $(targetId).innerHTML = Object.entries(category)
+      .map(([key, value]) => `<tr><td class="resource" data-resource="${key}">${LABELS[key]}</td><td>${formatResource(key, value)}</td></tr>`).join("");
+  };
+  renderCategory("gearRows", gear);
+  renderCategory("t3Rows", t3Advancement);
+  const tpTotal = Object.fromEntries(TP_RESOURCES.map(key => [
+    key,
+    (tpAdvancement[key] || 0) + (tpAdditionalAdvancement[key] || 0) + (skill[key] || 0)
+  ]));
+  renderCategory("tpTotalRows", tpTotal);
+
+  if (!allocation.valid) {
+    renderGrandTotals();
+    renderDailyFarm(null, allocationMessage(allocation));
+  } else {
+    const grand = Object.fromEntries(GRAND_RESOURCES.map(key => [key, 0]));
+    for (const key of LEVEL_RESOURCES) grand[key] += level[key];
+    for (const category of [gear, t3Advancement, tpAdvancement, tpAdditionalAdvancement, skill]) {
+      for (const [key, value] of Object.entries(category)) grand[key] += value;
+    }
+    renderGrandTotals(grand);
+    renderDailyFarm(grand, "", { allocation, rate });
+  }
+}
+
+function restrictToCharacters(input) {
+  input.addEventListener("beforeinput", event => {
+    if (event.data && !/^\d+$/.test(event.data) && event.inputType.indexOf("insert") === 0) event.preventDefault();
+  });
+  input.addEventListener("paste", event => {
+    const pasted = event.clipboardData.getData("text");
+    if (!/^\d+$/.test(pasted)) event.preventDefault();
+  });
+}
+
+for (const id of ["t3Count", "tpCount"]) {
+  restrictToCharacters($(id));
+  $(id).addEventListener("input", render);
+}
+for (const resource of RESOURCES) {
+  const input = ALLOCATION_INPUTS[resource];
+  $(input.check).addEventListener("change", render);
+  $(input.percent).addEventListener("input", render);
+}
+for (const input of document.querySelectorAll('input[name="advancementRate"]')) {
+  input.addEventListener("change", render);
+}
+$("farmDays").addEventListener("input", render);
+
+const TAB_CONFIG = [
+  { tab: $("calculatorTab"), panel: $("calculatorPanel") },
+  { tab: $("dataTab"), panel: $("dataPanel") },
+  { tab: $("dailyFarmTab"), panel: $("dailyFarmPanel") }
+];
+function activateTab(activeTab, moveFocus = false) {
+  for (const { tab, panel } of TAB_CONFIG) {
+    const active = tab === activeTab;
+    tab.setAttribute("aria-selected", String(active));
+    tab.tabIndex = active ? 0 : -1;
+    panel.hidden = !active;
+  }
+  if (moveFocus) activeTab.focus();
+}
+for (const { tab } of TAB_CONFIG) {
+  tab.addEventListener("click", () => activateTab(tab));
+}
+$("calculatorTabs").addEventListener("keydown", event => {
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  const currentIndex = TAB_CONFIG.findIndex(({ tab }) => tab === document.activeElement);
+  if (currentIndex < 0) return;
+  event.preventDefault();
+  const direction = event.key === "ArrowRight" ? 1 : -1;
+  const next = TAB_CONFIG[(currentIndex + direction + TAB_CONFIG.length) % TAB_CONFIG.length].tab;
+  activateTab(next, true);
+});
+
+initializeFarmTable();
+$("bookStockCap").textContent = format(MAX_AVAILABLE_BOOKS);
+render();
+</script>
+</body>
+</html>
